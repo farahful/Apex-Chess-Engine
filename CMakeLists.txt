@@ -16,6 +16,18 @@ else()
     target_compile_options(chess_warnings INTERFACE -Wall -Wextra -Wpedantic -Wshadow -Wconversion)
 endif()
 
-add_library(chess_core INTERFACE)
-target_include_directories(chess_core INTERFACE ${CMAKE_CURRENT_SOURCE_DIR}/include)
-target_link_libraries(chess_core INTERFACE chess_warnings)
+add_library(chess_core STATIC
+    include/apex/Type.h
+    include/apex/Bitboard.h
+    include/apex/Position.h
+    include/apex/Fen.h
+    src/Position.cpp
+    src/Fen.cpp
+)
+target_include_directories(chess_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
+target_link_libraries(chess_core PRIVATE chess_warnings)
+
+add_executable(apex_cli
+    apps/cli/main.cpp
+)
+target_link_libraries(apex_cli PRIVATE chess_core chess_warnings)
