@@ -1,0 +1,17 @@
+<!DOCTYPE RCC>
+<RCC version="1.0">
+    <qresource prefix="/pieces">
+        <file alias="wP.svg">icons/wP.svg</file>
+        <file alias="wN.svg">icons/wN.svg</file>
+        <file alias="wB.svg">icons/wB.svg</file>
+        <file alias="wR.svg">icons/wR.svg</file>
+        <file alias="wQ.svg">icons/wQ.svg</file>
+        <file alias="wK.svg">icons/wK.svg</file>
+        <file alias="bP.svg">icons/bP.svg</file>
+        <file alias="bN.svg">icons/bN.svg</file>
+        <file alias="bB.svg">icons/bB.svg</file>
+        <file alias="bR.svg">icons/bR.svg</file>
+        <file alias="bQ.svg">icons/bQ.svg</file>
+        <file alias="bK.svg">icons/bK.svg</file>
+    </qresource>
+</RCC>
