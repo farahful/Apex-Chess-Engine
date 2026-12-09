@@ -34,6 +34,12 @@ public:
         return kingSquare_[static_cast<int>(c)];
     }
 
+    void setSideToMove(Color c) { sideToMove_ = c; }
+    void setCastlingRights(std::uint8_t rights) { castling_ = rights; }
+    void setEnPassantSquare(Square sq) { enPassant_ = sq; }
+    void setHalfmoveClock(int clock) { halfmoveClock_ = clock; }
+    void setFullmoveNumber(int num) { fullmoveNumber_ = num; }
+
     std::string toString() const;
 
 private:
