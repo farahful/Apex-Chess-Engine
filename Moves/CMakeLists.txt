@@ -1,3 +1,9 @@
+add_library(Moves STATIC
+    include/move.hpp
+    include/attacks.hpp
+    src/move_gen.cpp
+    src/attacks.cpp
+)
 
 target_include_directories(Moves PUBLIC
         ${CMAKE_CURRENT_SOURCE_DIR}/include
