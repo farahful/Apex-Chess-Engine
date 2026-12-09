@@ -11,6 +11,7 @@ list(APPEND CMAKE_PREFIX_PATH "/opt/homebrew/opt/qt")
 
 add_subdirectory(Board)
 add_subdirectory(GUI)
+add_subdirectory(Moves)
 
 add_executable(apex main.cpp)
 target_link_libraries(apex PRIVATE Board GUI)
