@@ -1,4 +1,5 @@
 add_library(Moves STATIC
+    src/move.cpp
     include/move.hpp
     include/attacks.hpp
     src/move_gen.cpp
