@@ -17,6 +17,9 @@ inline constexpr int fileOf(Square sq) {
 inline constexpr Square makeSquare(int rank, int file) {
     return static_cast<Square>(rank * 8 + file);
 }
+inline constexpr bool isOnBoard(int rank, int file) {
+    return rank >= 0 && rank < 8 && file >= 0 && file < 8;
+}
 
 enum class Color : std::uint8_t {
     White = 0,
