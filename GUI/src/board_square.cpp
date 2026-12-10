@@ -49,6 +49,20 @@ void BoardSquare::paintEvent(QPaintEvent*) {
         QSvgRenderer renderer(pieceSvgPath(piece_));
         renderer.render(&painter, rect().adjusted(4, 4, -4, -4));
     }
+
+    if (isLegalTarget_) {
+        painter.setRenderHint(QPainter::Antialiasing);
+        if (piece_.isEmpty()) {
+            painter.setBrush(QColor(0, 0, 0, 55));
+            painter.setPen(Qt::NoPen);
+            int r = width() / 6;
+            painter.drawEllipse(rect().center(), r, r);
+        } else {
+            painter.setBrush(Qt::NoBrush);
+            painter.setPen(QPen(QColor(0, 0, 0, 75), 5));
+            painter.drawEllipse(rect().adjusted(4, 4, -4, -4));
+        }
+    }
 }
 
 void BoardSquare::mousePressEvent(QMouseEvent* event) {
