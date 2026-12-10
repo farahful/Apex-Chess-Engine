@@ -2,9 +2,10 @@
 
 #include "board.hpp"
 #include "board_square.hpp"
-
+#include "move_gen.hpp"
 #include <QWidget>
 #include <array>
+#include <vector>
 
 namespace apex {
 
@@ -22,7 +23,7 @@ private:
     Board* board_;
     std::array<BoardSquare*, 64> squares_{};
     Square selectedSquare = NoSquare;
-
+    std::vector<Move> legalMoves_;
 };
 
 }
