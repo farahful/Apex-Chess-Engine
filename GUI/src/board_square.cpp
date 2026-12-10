@@ -37,6 +37,11 @@ void BoardSquare::setSelected(bool selected) {
     isSelected_ = selected;
     update();
 }
+void BoardSquare::setLegalTarget(bool legal) {
+    isLegalTarget_ = legal;
+    update();
+}
+
 void BoardSquare::paintEvent(QPaintEvent*) {
     QPainter painter(this);
     QColor bg = isLight_ ? QColor(203, 206, 214) : QColor(84, 96, 117);

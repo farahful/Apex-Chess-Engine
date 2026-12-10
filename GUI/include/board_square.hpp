@@ -12,6 +12,7 @@ public:
     explicit BoardSquare(Square sq, QWidget* parent = nullptr);
     void setPiece(Piece p);
     void setSelected(bool selected);
+    void setLegalTarget(bool legal);
 
     signals:
     void clicked(Square sq);
@@ -25,6 +26,7 @@ private:
     Piece piece_{};
     bool isLight_ = false;
     bool isSelected_ = false;
+    bool isLegalTarget_ = false;
 };
 
 }
