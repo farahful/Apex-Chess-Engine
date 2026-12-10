@@ -18,6 +18,7 @@ target_include_directories(GUI PUBLIC
 
 target_link_libraries(GUI PUBLIC
         Board
+        Moves
         Qt6::Widgets
         Qt6::Svg
 )
