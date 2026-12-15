@@ -5,17 +5,28 @@ namespace apex {
 
 namespace {
 
+void addPawnStep(Square from, Square to, bool isPromo, std::vector<Move>& moves) {
+    if (isPromo) {
+        for (PieceType pt: {PieceType::Queen, PieceType::Rook, PieceType::Bishop, PieceType::Knight}) {
+            moves.push_back(Move{from, to, pt, MoveFlag::Promotion});
+        }
+    } else {
+        moves.push_back(Move{from, to});
+    }
+}
+
 void addPawnMoves(const Board& board, Square sq, Color side, std::vector<Move>& moves) {
     int r = rankOf(sq);
     int f = fileOf(sq);
     int dir = (side == Color::White) ? 1 : -1;
     int startRank = (side == Color::White) ? 1 : 6;
+    int promoRank = (side == Color::White) ? 7 : 0;
 
     int oneRank = r + dir;
     if (isOnBoard(oneRank, f)) {
         Square oneSq = makeSquare(oneRank, f);
         if (board.at(oneSq).isEmpty()) {
-            moves.push_back(Move{sq, oneSq});
+            addPawnStep(sq, oneSq, oneRank == promoRank, moves);
 
             int twoRank = r + 2 * dir;
             if (r == startRank && isOnBoard(twoRank, f)) {
@@ -32,7 +43,9 @@ void addPawnMoves(const Board& board, Square sq, Color side, std::vector<Move>& 
             Square captureSq = makeSquare(oneRank, f + df);
             Piece target = board.at(captureSq);
             if (!target.isEmpty() && target.color == opposite(side)) {
-                moves.push_back(Move{sq, captureSq});
+                addPawnStep(sq, captureSq, oneRank == promoRank, moves);
+            } else if (captureSq == board.enPassantSquare()) {
+                moves.push_back(Move{sq, captureSq, PieceType::None, MoveFlag::EnPassant});
             }
         }
     }
@@ -59,6 +72,7 @@ void addKnightMoves(const Board& board, Square sq, Color side, std::vector<Move>
     }
 }
 
+// common sliding moves for rook, bishop & queen
 void addSlidingMoves(const Board& board, Square sq, Color side, const int dirs[][2],
                     int dirCount, std::vector<Move>& moves) {
     int r = rankOf(sq);
@@ -107,6 +121,30 @@ void addKingMoves(const Board& board, Square sq, Color side, std::vector<Move>& 
             }
         }
     }
+
+    // castling
+    Color opp = opposite(side);
+    std::uint8_t rights = board.castlingRights();
+    if (side == Color::White && sq == 4 && !isSquareAttacked(board, 4, opp)) {
+        if ((rights & WhiteKingSide) && board.at(5).isEmpty() && board.at(6).isEmpty()
+            && !isSquareAttacked(board, 6, opp)) {
+            moves.push_back(Move{4, 6, PieceType::None, MoveFlag::CastleKingSide});
+        }
+        if ((rights & WhiteQueenSide) && board.at(1).isEmpty() && board.at(2).isEmpty()
+           && !isSquareAttacked(board, 3, opp)) {
+            moves.push_back(Move{4, 2, PieceType::None, MoveFlag::CastleKingSide});
+        }
+    }
+    else if (side == Color::Black && sq == 60 && !isSquareAttacked(board, 60, opp)) {
+        if ((rights & BlackKingSide) && board.at(61).isEmpty() && board.at(62).isEmpty()
+            && !isSquareAttacked(board, 62, opp)) {
+            moves.push_back(Move{60, 62, PieceType::None, MoveFlag::CastleKingSide});
+        }
+        if ((rights & BlackKingSide) && board.at(57).isEmpty() && board.at(58).isEmpty()
+           && !isSquareAttacked(board, 59, opp)) {
+            moves.push_back(Move{60, 58, PieceType::None, MoveFlag::CastleKingSide});
+        }
+    }
 }
 
 } // namespace
@@ -152,6 +190,7 @@ std::vector<Move> generatePseudoLegalMoves(const Board& board) {
     return moves;
 }
 
+// make sure pseudo moves don't leave king in check
 std::vector<Move> generateLegalMoves(Board& board) {
     Color side = board.sideToMove();
     std::vector<Move> pseudo = generatePseudoLegalMoves(board);
