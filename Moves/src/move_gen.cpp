@@ -127,22 +127,22 @@ void addKingMoves(const Board& board, Square sq, Color side, std::vector<Move>& 
     std::uint8_t rights = board.castlingRights();
     if (side == Color::White && sq == 4 && !isSquareAttacked(board, 4, opp)) {
         if ((rights & WhiteKingSide) && board.at(5).isEmpty() && board.at(6).isEmpty()
-            && !isSquareAttacked(board, 6, opp)) {
+            && !isSquareAttacked(board, 5, opp) && !isSquareAttacked(board, 6, opp)) {
             moves.push_back(Move{4, 6, PieceType::None, MoveFlag::CastleKingSide});
         }
-        if ((rights & WhiteQueenSide) && board.at(1).isEmpty() && board.at(2).isEmpty()
-           && !isSquareAttacked(board, 3, opp)) {
-            moves.push_back(Move{4, 2, PieceType::None, MoveFlag::CastleKingSide});
+        if ((rights & WhiteQueenSide) && board.at(1).isEmpty() && board.at(2).isEmpty() && board.at(3).isEmpty()
+           && !isSquareAttacked(board, 3, opp) && !isSquareAttacked(board, 2, opp)) {
+            moves.push_back(Move{4, 2, PieceType::None, MoveFlag::CastleQueenSide});
         }
     }
     else if (side == Color::Black && sq == 60 && !isSquareAttacked(board, 60, opp)) {
         if ((rights & BlackKingSide) && board.at(61).isEmpty() && board.at(62).isEmpty()
-            && !isSquareAttacked(board, 62, opp)) {
+            && !isSquareAttacked(board, 61, opp) && !isSquareAttacked(board, 62, opp)) {
             moves.push_back(Move{60, 62, PieceType::None, MoveFlag::CastleKingSide});
         }
-        if ((rights & BlackKingSide) && board.at(57).isEmpty() && board.at(58).isEmpty()
-           && !isSquareAttacked(board, 59, opp)) {
-            moves.push_back(Move{60, 58, PieceType::None, MoveFlag::CastleKingSide});
+        if ((rights & BlackQueenSide) && board.at(57).isEmpty() && board.at(58).isEmpty() && board.at(59).isEmpty()
+           && !isSquareAttacked(board, 59, opp) && !isSquareAttacked(board, 58, opp)) {
+            moves.push_back(Move{59, 58, PieceType::None, MoveFlag::CastleQueenSide});
         }
     }
 }
