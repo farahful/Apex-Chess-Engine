@@ -19,21 +19,50 @@ void stripCastlingForSquare(std::uint8_t& rights, Square sq) {
 
 UndoState makeMove(Board& board, const Move& move) {
     UndoState undo;
-    undo.captured = board.at(move.to);
     undo.prevCastling = board.castlingRights();
     undo.prevEnPassant = board.enPassantSquare();
     undo.prevHalfmoveClock = board.halfmoveClock();
 
+    // enpassant capture
+    if (move.flag == MoveFlag::EnPassant) {
+        Square capSq = makeSquare(rankOf(move.from), fileOf(move.to));
+        undo.captured = board.at(capSq);
+        board.clearSquare(capSq);
+    } else {
+        undo.captured = board.at(move.to);
+    }
+
+    // handling promotion case
     Piece moving = board.at(move.from);
     board.clearSquare(move.from);
-    board.setPiece(move.to, moving);
+    if (move.flag == MoveFlag::Promotion) {
+        board.setPiece(move.to, Piece{move.promotion, moving.color});
+    } else {
+        board.setPiece(move.to, moving);
+    }
 
+    // castling rights, moving king & rook
     std::uint8_t rights = board.castlingRights();
     stripCastlingForSquare(rights, move.from);
     stripCastlingForSquare(rights, move.to);
     board.setCastlingRights(rights);
+    if (move.flag == MoveFlag::CastleKingSide) {
+        Square rookFrom = static_cast<Square>(move.from + 3); // h1 or h8
+        Square rookTo = static_cast<Square>(move.from + 1); // f1 or f8
+        board.setPiece(rookTo,  board.at(rookFrom));
+        board.clearSquare(rookFrom);
+    } else if (move.flag == MoveFlag::CastleQueenSide) {
+        Square rookFrom = static_cast<Square>(move.from - 4); // a1 or a8
+        Square rookTo = static_cast<Square>(move.from - 1); // d1 or d8
+        board.setPiece(rookTo, board.at(rookFrom));
+        board.clearSquare(rookFrom);
+    }
 
-    board.setEnPassantSquare(NoSquare);
+    if (move.flag == MoveFlag::DoublePawnPush) {
+        board.setEnPassantSquare(static_cast<Square>((move.from + move.to) / 2));
+    } else {
+        board.setEnPassantSquare(NoSquare);
+    }
 
     if (moving.type == PieceType::Pawn || !undo.captured.isEmpty()) {
         board.setHalfmoveClock(0);
@@ -60,12 +89,36 @@ void unmakeMove(Board& board, const Move& move, const UndoState& undo) {
     board.setHalfmoveClock(undo.prevHalfmoveClock);
 
     Piece moved = board.at(move.to);
-    if (undo.captured.isEmpty()) {
+
+    // 1. undo rook if castling
+    if (move.flag == MoveFlag::CastleKingSide) {
+        Square rookFrom = static_cast<Square>(move.from + 3);
+        Square rookTo   = static_cast<Square>(move.from + 1);
+        board.setPiece(rookFrom, board.at(rookTo));
+        board.clearSquare(rookTo);
+    } else if (move.flag == MoveFlag::CastleQueenSide) {
+        Square rookFrom = static_cast<Square>(move.from - 4);
+        Square rookTo   = static_cast<Square>(move.from - 1);
+        board.setPiece(rookFrom, board.at(rookTo));
+        board.clearSquare(rookTo);
+    }
+    // 2. restore move.to (and captured pawn for enpassant before placing piece on move.from)
+    if (move.flag == MoveFlag::EnPassant) {
+        board.clearSquare(move.to);
+        Square capSq = makeSquare(rankOf(move.from), fileOf(move.to));
+        board.setPiece(capSq, undo.captured);
+    } else if (undo.captured.isEmpty()) {
         board.clearSquare(move.to);
     } else {
         board.setPiece(move.to, undo.captured);
     }
-    board.setPiece(move.from, moved);
+
+    // 3. put original piece (or un-promoted) back on move.from
+    if (move.flag == MoveFlag::Promotion) {
+        board.setPiece(move.from, Piece{PieceType::Pawn, prevSide});
+    } else {
+        board.setPiece(move.from, moved);
+    }
 }
 
 
