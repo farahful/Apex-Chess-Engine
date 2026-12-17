@@ -1,6 +1,4 @@
 #include "rules.hpp"
-#include "../include/rules.hpp"
-
 #include "attacks.hpp"
 
 namespace apex {
@@ -17,9 +15,10 @@ bool isInsufficientMaterial(const Board& board) {
             return false;
             }
 
+        // knight or bishop
         minorCount++;
         if (p.type == PieceType::Bishop) {
-            int sqColor = (rankOf(sq), fileOf(sq)) % 2;
+            int sqColor = (rankOf(sq) + fileOf(sq)) % 2;
             if (bishopSquareColor == -1) {
                 bishopSquareColor = sqColor;
             } else if (bishopSquareColor != sqColor) {
@@ -28,14 +27,14 @@ bool isInsufficientMaterial(const Board& board) {
             bishopCount++;
         }
     }
-    return minorCount <= 1 || (minorCount == 2 && bishopCount);
+    return minorCount <= 1 || (minorCount == 2 && bishopCount == 2);
 }
 
 GameStatus getGameStatus(const Board& board, const std::vector<Move>& legalMoves) {
     if (legalMoves.empty()) {
         return isInCheck(board, board.sideToMove()) ? GameStatus::Checkmate : GameStatus::Stalemate;
     }
-    if (board.halfmoveClock() >= 50) {
+    if (board.halfmoveClock() >= 100) {
         return GameStatus::DrawFiftyMove;
     }
     if (isInsufficientMaterial(board)) {
