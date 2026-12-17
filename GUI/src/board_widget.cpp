@@ -1,5 +1,9 @@
 #include "board_widget.hpp"
 #include <QGridLayout>
+#include "attacks.hpp"
+#include "promotion_dialog.hpp"
+#include "rules.hpp"
+#include <QMessageBox>
 
 namespace apex {
 
@@ -19,9 +23,13 @@ BoardWidget::BoardWidget(Board* board, QWidget* parent) : board_(board), QWidget
 }
 
 void BoardWidget::refresh() {
+    bool checked = isInCheck(*board_, board_->sideToMove());
+    Square kingSq = board_->kingSquare(board_->sideToMove());
+
     for (Square sq = 0; sq < 64; sq++) {
         squares_[sq]->setPiece(board_->at(sq));
         squares_[sq]->setSelected(sq == selectedSquare);
+        squares_[sq]->setInCheck(checked && sq == kingSq);
 
         bool isLegal = false;
         if (selectedSquare != NoSquare) {
@@ -40,10 +48,39 @@ void BoardWidget::onSquareClick(Square sq) {
     if (selectedSquare != NoSquare) {
         for (const Move& m: legalMoves_) {
             if (m.from == selectedSquare && m.to == sq) {
-                makeMove(*board_, m);
+                Move chosen = m;
+                if (m.flag == MoveFlag::Promotion) {
+                    PieceType picked = PromotionDialog::ask(board_->sideToMove(), this);
+                    for (const Move& cand: legalMoves_) {
+                        if (cand.from == selectedSquare && cand.to == sq && cand.promotion == picked) {
+                            chosen = cand;
+                            break;
+                        }
+                    }
+                }
+
+                makeMove(*board_, chosen);
                 selectedSquare = NoSquare;
                 legalMoves_ = generateLegalMoves(*board_);
                 refresh();
+
+                GameStatus status = getGameStatus(*board_, legalMoves_);
+                if (status != GameStatus::Ongoing) {
+                    gameOver_ = true;
+                    QString msg;
+                    if (status == GameStatus::Checkmate) {
+                        QString winner = (board_->sideToMove() == Color::White) ? "Black" : "White";
+                        msg = "Checkmate! " + winner + " wins!";
+                    } else if (status == GameStatus::Stalemate) {
+                        msg = "Draw by stalemate.";
+                    } else if (status == GameStatus::DrawFiftyMove) {
+                        msg = "Draw by 50-move rule.";
+                    } else if (status == GameStatus::DrawInsufficientMaterial) {
+                        msg = "Draw by insufficient material.";
+                    }
+                    QMessageBox::information(this, "Game Over", msg);
+                }
+
                 return;
             }
         }

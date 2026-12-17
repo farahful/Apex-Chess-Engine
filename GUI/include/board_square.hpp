@@ -13,6 +13,7 @@ public:
     void setPiece(Piece p);
     void setSelected(bool selected);
     void setLegalTarget(bool legal);
+    void setInCheck(bool inCheck);
 
     signals:
     void clicked(Square sq);
@@ -27,6 +28,7 @@ private:
     bool isLight_ = false;
     bool isSelected_ = false;
     bool isLegalTarget_ = false;
+    bool isInCheck_ = false;
 };
 
 }

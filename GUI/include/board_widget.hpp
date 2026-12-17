@@ -24,6 +24,7 @@ private:
     std::array<BoardSquare*, 64> squares_{};
     Square selectedSquare = NoSquare;
     std::vector<Move> legalMoves_;
+    bool gameOver_ = false;
 };
 
 }

@@ -41,12 +41,19 @@ void BoardSquare::setLegalTarget(bool legal) {
     isLegalTarget_ = legal;
     update();
 }
+void BoardSquare::setInCheck(bool inCheck) {
+    isInCheck_ = inCheck;
+    update();
+}
 
 void BoardSquare::paintEvent(QPaintEvent*) {
     QPainter painter(this);
     QColor bg = isLight_ ? QColor(203, 206, 214) : QColor(84, 96, 117);
     if (isSelected_) {
         bg = QColor(117, 132, 153);
+    }
+    if (isInCheck_) {
+        bg = QColor(215, 75, 75);
     }
     painter.fillRect(rect(), bg);
 

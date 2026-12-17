@@ -10,6 +10,8 @@ add_library(GUI STATIC
         src/board_square.cpp
         src/board_widget.cpp
         src/main_window.cpp
+        include/promotion_dialog.hpp
+        src/promotion_dialog.cpp
 )
 
 target_include_directories(GUI PUBLIC
@@ -19,6 +21,7 @@ target_include_directories(GUI PUBLIC
 target_link_libraries(GUI PUBLIC
         Board
         Moves
+        Game
         Qt6::Widgets
         Qt6::Svg
 )
