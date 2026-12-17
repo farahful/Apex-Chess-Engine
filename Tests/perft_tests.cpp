@@ -1,4 +1,5 @@
 #include "board.hpp"
+#include "rules.hpp"
 #include "move_gen.hpp"
 #include <cstdint>
 #include <iostream>
@@ -26,6 +27,15 @@ void checkPerft(std::string_view name, std::string_view fen, int depth, std::uin
               << got << " (expected " << expected << ")\n";
 }
 
+void checkStatus(std::string_view name, std::string_view fen, GameStatus expected) {
+    Board board;
+    board.loadFEN(fen);
+    auto legal = generateLegalMoves(board);
+    GameStatus got = getGameStatus(board, legal);
+    bool ok = (got == expected);
+    std::cout << (ok ? "[PASS] " : "[FAIL] ") << name << "\n";
+}
+
 int main() {
     checkPerft("Startpos", startFEN, 1, 20);
     checkPerft("Startpos", startFEN, 2, 400);
@@ -46,6 +56,12 @@ int main() {
     checkPerft("EP-Pin", epPin, 2, 191);
     checkPerft("EP-Pin", epPin, 3, 2812);
     checkPerft("EP-Pin", epPin, 4, 43238);
+
+    // testing game status
+    checkStatus("Fool's Mate", "rnb1kbnr/pppp1ppp/8/4p3/6Pq/5P2/PPPPP2P/RNBQKBNR w KQkq - 1 3", GameStatus::Checkmate);
+    checkStatus("Stalemate", "7k/5Q2/6K1/8/8/8/8/8 b - - 0 1", GameStatus::Stalemate);
+    checkStatus("30 Quiet Moves (Still Ongoing)", "8/8/4k3/8/8/4K3/4R3/8 w - - 60 40", GameStatus::Ongoing);
+    checkStatus("K+B vs K Draw", "8/8/4k3/8/8/4K3/4B3/8 w - - 0 1", GameStatus::DrawInsufficientMaterial);
 
     return 0;
 }
