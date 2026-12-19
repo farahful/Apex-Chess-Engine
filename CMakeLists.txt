@@ -14,6 +14,7 @@ add_subdirectory(GUI)
 add_subdirectory(Moves)
 add_subdirectory(Tests)
 add_subdirectory(Game)
+add_subdirectory(Engine)
 
 add_executable(apex main.cpp)
 target_link_libraries(apex PRIVATE Board GUI)
