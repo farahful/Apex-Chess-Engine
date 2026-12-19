@@ -23,7 +23,7 @@ int evaluate(const Board& board) {
         int val = pieceValue(p.type);
         score += (p.color == Color::White) ? val : -val;
     }
-    return score;
+    return (board.sideToMove() == Color::White) ? score : -score;
 }
 
 }
